@@ -651,13 +651,19 @@ footer a:hover{color:var(--gold-2)}
 } 
 </style>
 <script>
-document.querySelector('.bio-toggle').addEventListener('click', function () {
-    const bio = document.getElementById('aq-bio');
-    const isOpen = !bio.hidden;
-    bio.hidden = isOpen;
-    this.setAttribute('aria-expanded', String(!isOpen));
-    this.textContent = isOpen ? 'View bio' : 'Close bio';
-});
+const bioToggle = document.querySelector('.bio-toggle');
+const bio = document.getElementById('aq-bio');
+
+if (bioToggle && bio) {
+    bioToggle.addEventListener('click', function () {
+        const isOpen = !bio.hidden;
+
+        bio.hidden = isOpen;
+
+        this.setAttribute('aria-expanded', String(!isOpen));
+        this.textContent = isOpen ? 'View bio' : 'Close bio';
+    });
+}
 </script>
 </head>
 <body>
@@ -2367,16 +2373,29 @@ async function doSubmit(){
     const ok = (a.status==='fulfilled' && a.value.success) || (b.status==='fulfilled' && b.value.success);
     if(!ok) throw new Error('Submission failed');
 
-    const fd2 = new FormData(form);
-emailjs.send('service_cb0v1of', 'template_2qwpfii', {
-  to_email:     fd2.get('email'),
-  first_name:   fd2.get('firstName'),
-  last_name:    fd2.get('lastName'),
-  category:     fd2.get('category'),
-  reference:    ref,
-  promo:        promoField.value || 'None',
-  payment_link: TICKET_TAILOR_URL
-}).catch(err => console.warn('Confirmation email failed:', err));
+   const fd2 = new FormData(form);
+
+const emailParams = {
+    to_email: fd2.get('email'),
+    first_name: fd2.get('firstName'),
+    last_name: fd2.get('lastName'),
+    category: fd2.get('category'),
+    reference: ref,
+    promo: promoField.value || 'None',
+    payment_link: https://www.tickettailor.com/events/opusanorganisationpromotingunderstandingofsociety/2337181
+};
+
+emailjs.send(
+    'service_cb0v1of',
+    'template_2qwpfii',
+    emailParams
+)
+.then(() => {
+    console.log('Confirmation email sent successfully');
+})
+.catch(err => {
+    console.warn('Confirmation email failed:', err);
+});
 
     document.getElementById('refOut').textContent = ref;
     form.style.display = 'none';
