@@ -650,21 +650,7 @@ footer a:hover{color:var(--gold-2)}
 } 
 } 
 </style>
-<script>
-const bioToggle = document.querySelector('.bio-toggle');
-const bio = document.getElementById('aq-bio');
 
-if (bioToggle && bio) {
-    bioToggle.addEventListener('click', function () {
-        const isOpen = !bio.hidden;
-
-        bio.hidden = isOpen;
-
-        this.setAttribute('aria-expanded', String(!isOpen));
-        this.textContent = isOpen ? 'View bio' : 'Close bio';
-    });
-}
-</script>
 </head>
 <body>
 
@@ -2205,12 +2191,15 @@ if(next){
 <div class="confirm" id="confirm" style="display:none">
   <div class="tick">✓</div>
   <h3>Registration received</h3>
-  <p style="color:var(--fg-soft)">A confirmation email is on its way. If you don't see it within a few minutes, check your spam folder.</p>
+  <p style="color:var(--fg-soft)">
+    Your registration has been received. Your reference number is below.
+</p>
   <div class="ref" id="refOut">GH27-</div>
   <div id="demoBox" class="demo" style="display:none"></div>
   <a class="btn btn-gold btn-lg" id="continueBtn" href="https://www.tickettailor.com/events/opusanorganisationpromotingunderstandingofsociety/2337181">
     Continue to Payment ↗
   </a>
+  <p id="emailStatus">Sending confirmation email...</p>
 </div>
         </div>
       </div>
@@ -2382,39 +2371,57 @@ const emailParams = {
     category: fd2.get('category'),
     reference: ref,
     promo: promoField.value || 'None',
-    payment_link: https://www.tickettailor.com/events/opusanorganisationpromotingunderstandingofsociety/2337181
+    payment_link: TICKET_TAILOR_URL
 };
 
-emailjs.send(
-    'service_cb0v1of',
-    'template_2qwpfii',
-    emailParams
-)
-.then(() => {
+try {
+    await emailjs.send(
+        'service_cb0v1of',
+        'template_2qwpfii',
+        emailParams
+    );
+
     console.log('Confirmation email sent successfully');
-})
-.catch(err => {
-    console.warn('Confirmation email failed:', err);
-});
 
-    document.getElementById('refOut').textContent = ref;
-    form.style.display = 'none';
-    document.getElementById('confirm').style.display = 'block';
+    document.querySelector('#emailStatus').textContent =
+        'A confirmation email has been sent to your email address.';
 
-    if(promoField.value){
-      const demoBox = document.getElementById('demoBox');
-      demoBox.textContent = 'Your code "'+promoField.value+'" has been noted — paste it into the discount box at checkout on the next page to get your 20% off.';
-      demoBox.style.display = 'block';
-    }
-  }catch(err){
-    showErr('Something went wrong: ' + err.message + '. Please try again or contact us directly.');
-  }
+} catch (emailErr) {
+    console.warn('Confirmation email failed:', emailErr);
+
+    document.querySelector('#emailStatus').textContent =
+        'Registration received. Please keep your reference number. ' +
+        'We could not send the confirmation email.';
 }
-function showErr(m){
-  errBox.textContent=m;
-  errBox.style.display='block';
-  btn.disabled=false;
-  btn.textContent='Complete Registration';
+
+// Display registration confirmation
+document.getElementById('refOut').textContent = ref;
+form.style.display = 'none';
+document.getElementById('confirm').style.display = 'block';
+
+if (promoField.value) {
+    const demoBox = document.getElementById('demoBox');
+
+    demoBox.textContent =
+        'Your code "' + promoField.value +
+        '" has been noted — paste it into the discount box at checkout on the next page to get your 20% off.';
+
+    demoBox.style.display = 'block';
+}
+
+} catch (err) {
+    showErr(
+        'Something went wrong: ' + err.message +
+        '. Please try again or contact us directly.'
+    );
+}
+}
+
+function showErr(m) {
+    errBox.textContent = m;
+    errBox.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Complete Registration';
 }
 </script>
     <script>
