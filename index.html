@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Spectral:wght@300;400;500;600&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init({ publicKey: '8QAL2GAG6CbUI0Wz6' });</script>
 <style>
 .modal-backdrop{
   position:fixed; inset:0; background:rgba(8,42,32,0.55);
@@ -2197,7 +2199,7 @@ if(next){
 <div class="confirm" id="confirm" style="display:none">
   <div class="tick">✓</div>
   <h3>Registration received</h3>
-  <p style="color:var(--fg-soft)">A confirmation has been sent to your email with next steps.</p>
+  <p style="color:var(--fg-soft)">A confirmation email is on its way. If you don't see it within a few minutes, check your spam folder.</p>
   <div class="ref" id="refOut">GH27-</div>
   <div id="demoBox" class="demo" style="display:none"></div>
   <a class="btn btn-gold btn-lg" id="continueBtn" href="https://www.tickettailor.com/events/opusanorganisationpromotingunderstandingofsociety/2337181">
@@ -2364,6 +2366,17 @@ async function doSubmit(){
     const [a,b] = await Promise.allSettled([payload(KEY_A), payload(KEY_B)]);
     const ok = (a.status==='fulfilled' && a.value.success) || (b.status==='fulfilled' && b.value.success);
     if(!ok) throw new Error('Submission failed');
+
+    const fd2 = new FormData(form);
+emailjs.send('service_cb0v1of', 'template_2qwpfii', {
+  to_email:     fd2.get('email'),
+  first_name:   fd2.get('firstName'),
+  last_name:    fd2.get('lastName'),
+  category:     fd2.get('category'),
+  reference:    ref,
+  promo:        promoField.value || 'None',
+  payment_link: TICKET_TAILOR_URL
+}).catch(err => console.warn('Confirmation email failed:', err));
 
     document.getElementById('refOut').textContent = ref;
     form.style.display = 'none';
